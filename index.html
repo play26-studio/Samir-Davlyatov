@@ -1,11 +1,9 @@
-<!-- ... eingefügt via Diff -->
 <!DOCTYPE html>
-<html lang="ru" class="scroll-smooth dark">
+<html lang="ru" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Samir Davlyatov | Портфолио и Веб-Студия</title>
-
+    <title>Samir Davlyatov | Портфолио и Разработка</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -14,386 +12,230 @@
             theme: {
                 extend: {
                     colors: {
-                        brand: {
-                            50: '#f0fdf4',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        primary: '#6366f1',
+                        darkBg: '#0b0f19',
                     }
                 }
             }
         }
     </script>
-    
-    <!-- Google Fonts & FontAwesome -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Three.js for 3D Background -->
+    <!-- Three.js для 3D фона -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
     <style>
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #020617; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #10b981; }
-
-        .glass-card {
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-        }
-        
-        #bg-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .tooltip-custom {
-            position: relative;
-        }
-        .tooltip-custom:hover::after {
-            content: attr(data-tooltip);
-            position: absolute;
-            bottom: -36px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #0f172a;
-            border: 1px solid #10b981;
-            color: #fff;
-            padding: 4px 10px;
-            font-size: 11px;
-            border-radius: 6px;
-            white-space: nowrap;
-            z-index: 999;
-        }
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        #canvas3d { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white relative min-h-screen" id="site-body">
+<body class="bg-darkBg text-gray-100 min-h-screen flex flex-col transition-colors duration-300" id="mainBody">
 
-    <!-- 3D Background Canvas -->
-    <canvas id="bg-canvas"></canvas>
+    <!-- 3D Анимированный фон -->
+    <canvas id="canvas3d"></canvas>
 
-    <!-- Admin Floating Button (Visible only for samirdv888@gmail.com) -->
-    <div id="admin-badge" class="hidden fixed bottom-6 left-6 z-50">
-        <button id="open-admin-btn" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-white font-black text-xs sm:text-sm shadow-2xl shadow-orange-500/50 hover:scale-105 transition-all flex items-center space-x-2 border border-amber-300">
-            <i class="fa-solid fa-crown text-amber-200 text-base animate-bounce"></i>
-            <span>Кабинет Администратора</span>
+    <!-- Шапка сайта -->
+    <header id="siteHeader" class="sticky top-0 z-40 backdrop-blur-md bg-darkBg/80 border-b border-gray-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            
+            <!-- Левая часть: Выбор языка со звездочками -->
+            <div class="relative group">
+                <button id="langMenuBtn" class="flex items-center gap-2 px-3 py-2 bg-gray-800/80 hover:bg-gray-700 rounded-xl border border-gray-700 text-sm font-medium transition">
+                    <i class="fa-solid fa-globe text-indigo-400"></i>
+                    <span id="currentLangLabel">RU</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-gray-400"></i>
+                </button>
+                <div id="langDropdown" class="absolute left-0 mt-2 w-56 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl hidden py-2 z-50">
+                    <div class="px-3 pb-2 border-b border-gray-800">
+                        <input type="text" id="langSearch" placeholder="Поиск языка..." class="w-full bg-gray-800 text-xs px-3 py-1.5 rounded-lg border border-gray-700 focus:outline-none focus:border-indigo-500 text-white">
+                    </div>
+                    <div id="langListContainer" class="max-h-60 overflow-y-auto py-1">
+                        <!-- Динамический список языков -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Логотип / Имя -->
+            <a href="#" class="text-xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-pink-500">
+                Samir Davlyatov
+            </a>
+
+            <!-- Правая часть: Аудио, Вход через Google, Профиль -->
+            <div class="flex items-center gap-3">
+                <button id="audioToggleBtn" title="Включить музыку/звуки" class="p-2.5 bg-gray-800/80 hover:bg-gray-700 rounded-xl border border-gray-700 text-gray-300 transition">
+                    <i class="fa-solid fa-volume-xmark" id="audioIcon"></i>
+                </button>
+
+                <!-- Блок авторизации Google -->
+                <div id="authContainer">
+                    <button id="googleLoginBtn" class="flex items-center gap-2 px-4 py-2 bg-white text-gray-900 hover:bg-gray-100 rounded-xl font-semibold text-sm shadow-md transition">
+                        <i class="fa-brands fa-google text-red-500"></i>
+                        <span id="loginBtnText">Войти (Google)</span>
+                    </button>
+                </div>
+
+                <div id="userProfileContainer" class="hidden items-center gap-3 bg-gray-800/90 border border-gray-700 px-3 py-1.5 rounded-xl">
+                    <img id="userAvatar" src="" alt="Avatar" class="w-8 h-8 rounded-full border border-indigo-400 object-cover">
+                    <span id="userName" class="text-sm font-medium text-gray-200 hidden sm:inline"></span>
+                    <button id="googleLogoutBtn" class="text-xs text-red-400 hover:text-red-300 ml-2 font-semibold">Выйти</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full space-y-20">
+
+        <!-- Главный экран (Hero) -->
+        <section class="text-center space-y-6 pt-10">
+            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight">
+                Привет, я <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-500">Самир Давлятов</span>
+            </h1>
+            <p id="heroSubtitle" class="max-w-2xl mx-auto text-lg text-gray-400">
+                Профессиональный веб-разработчик и создатель цифровых интерактивных решений. Создаю удобные, быстрые и современные приложения.
+            </p>
+            <div class="flex justify-center gap-4">
+                <a href="#projects" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 rounded-xl font-semibold text-white shadow-lg shadow-indigo-600/30 transition">Мои проекты</a>
+                <a href="#contact" class="px-6 py-3 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-xl font-semibold text-gray-200 transition">Связаться</a>
+            </div>
+        </section>
+
+        <!-- Обо мне -->
+        <section class="bg-gray-900/50 border border-gray-800 rounded-3xl p-8 backdrop-blur-md">
+            <h2 class="text-2xl font-bold mb-4 text-indigo-400">Обо мне</h2>
+            <p id="aboutTextContent" class="text-gray-300 leading-relaxed">
+                Я увлечен программированием, созданием инновационных интерфейсов и разработкой уникального программного обеспечения. Всегда стремлюсь изучать новые технологии и претворять сложные идеи в жизнь.
+            </p>
+        </section>
+
+        <!-- Секция проектов -->
+        <section id="projects" class="space-y-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold">Мои Проекты</h2>
+                    <p class="text-gray-400 text-sm mt-1">Программы и приложения, созданные мной</p>
+                </div>
+                <!-- Кнопка добавления проекта (появляется только у samirdv888@gmail.com) -->
+                <button id="addProjectBtn" class="hidden items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-semibold text-sm shadow-lg transition">
+                    <i class="fa-solid fa-plus"></i> Добавить проект
+                </button>
+            </div>
+
+            <!-- Список проектов -->
+            <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Карточки рендерятся через JS -->
+            </div>
+        </section>
+
+        <!-- Контакты -->
+        <section id="contact" class="text-center space-y-6 pb-10">
+            <h2 class="text-3xl font-bold">Свяжитесь со мной</h2>
+            <p class="text-gray-400">Открыт для интересных предложений и совместных проектов.</p>
+            <div class="flex justify-center gap-6 text-2xl">
+                <a href="https://github.com" target="_blank" class="text-gray-400 hover:text-white transition"><i class="fa-brands fa-github"></i></a>
+                <a href="https://t.me" target="_blank" class="text-gray-400 hover:text-indigo-400 transition"><i class="fa-brands fa-telegram"></i></a>
+                <a href="mailto:samirdv888@gmail.com" class="text-gray-400 hover:text-pink-400 transition"><i class="fa-solid fa-envelope"></i></a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Футер -->
+    <footer id="siteFooter" class="border-t border-gray-800 bg-darkBg/90 py-6 text-center text-sm text-gray-500 transition-colors duration-300">
+        <p>© 2026 Samir Davlyatov. Все права защищены.</p>
+    </footer>
+
+    <!-- Плавающая кнопка админ-панели (видна только если вошел samirdv888@gmail.com) -->
+    <div id="adminFloatBadge" class="fixed bottom-6 right-6 z-50 hidden">
+        <button id="openAdminModal" class="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white rounded-2xl shadow-2xl font-bold border border-amber-300/30 transition transform hover:scale-105">
+            <i class="fa-solid fa-crown text-yellow-200"></i> Кабинет Администратора
         </button>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed top-24 right-6 z-50 hidden max-w-sm px-4 py-3 rounded-2xl bg-slate-900 border border-emerald-500/40 text-white shadow-2xl flex items-center space-x-3 transition-all">
-        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
-        <span id="toast-message" class="text-xs font-semibold">Уведомление</span>
-    </div>
-
-    <!-- Navigation Bar -->
-    <nav class="fixed top-0 left-0 w-full z-40 transition-all duration-300 bg-slate-950/90 backdrop-blur-md border-b border-slate-800" id="navbar">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
-                
-                <!-- LEFT SIDE: Language Switcher with Star Pinning -->
-                <div class="flex items-center space-x-4">
-                    <div class="relative">
-                        <button id="lang-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 bg-slate-900 border border-slate-800 hover:border-emerald-500 transition-all flex items-center space-x-2">
-                            <i class="fa-solid fa-globe text-emerald-400"></i>
-                            <span id="current-lang-code">RU</span>
-                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
-                        </button>
-
-                        <!-- Language Dropdown Menu -->
-                        <div id="lang-menu" class="hidden absolute left-0 mt-2 w-72 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-3 z-50 backdrop-blur-xl">
-                            <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
-                                <span class="text-xs font-bold text-slate-400" id="i18n-select-lang-title">Выберите язык (⭐ в избранное)</span>
-                            </div>
-                            <input type="text" id="lang-search" placeholder="Поиск языка..." class="w-full px-3 py-2 mb-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500">
-                            <div class="max-h-60 overflow-y-auto space-y-1" id="lang-list">
-                                <!-- Populated via JS -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Logo -->
-                    <a href="#top" class="hidden sm:flex items-center space-x-2 text-base font-black text-white">
-                        <span class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white text-xs font-black shadow-lg">SD</span>
-                        <span>Samir D.</span>
-                    </a>
-                </div>
-
-                <!-- CENTER / NAVIGATION LINKS -->
-                <div class="hidden lg:flex items-center space-x-6 font-semibold text-xs uppercase tracking-wider text-slate-300">
-                    <a href="#about" class="hover:text-emerald-400 transition-colors" data-i18n="nav_about">Обо мне</a>
-                    <a href="#skills" class="hover:text-emerald-400 transition-colors" data-i18n="nav_skills">Навыки</a>
-                    <a href="#projects" class="hover:text-emerald-400 transition-colors" data-i18n="nav_projects">Проекты</a>
-                    <a href="#experience" class="hover:text-emerald-400 transition-colors" data-i18n="nav_experience">Опыт</a>
-                    <a href="#contact" class="hover:text-emerald-400 transition-colors" data-i18n="nav_contact">Контакты</a>
-                </div>
-
-                <!-- RIGHT SIDE: Google Sign-In & Sound Toggle -->
-                <div class="flex items-center space-x-3">
-                    <button id="sound-toggle-btn" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-emerald-400 transition-all tooltip-custom" data-tooltip="Включить/Выключить звук">
-                        <i class="fa-solid fa-volume-high text-xs" id="sound-icon"></i>
-                    </button>
-
-                    <!-- Google Authentication Container -->
-                    <div id="auth-container">
-                        <button id="google-login-btn" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg flex items-center space-x-2">
-                            <i class="fa-brands fa-google text-white"></i>
-                            <span data-i18n="auth_login">Войти (Google)</span>
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </nav>
-
-    <!-- Admin Panel Modal -->
-    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl relative">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-                <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-2xl bg-amber-500/20 flex items-center justify-center text-amber-400">
-                        <i class="fa-solid fa-crown text-xl"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-black text-white">Панель Управления Администратора</h3>
-                        <p class="text-xs text-amber-400 font-mono" id="admin-email-display">samirdv888@gmail.com</p>
-                    </div>
-                </div>
-                <button id="close-admin-btn" class="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
+    <!-- Модальное окно Админ-панели -->
+    <div id="adminModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-700 rounded-3xl w-full max-w-2xl p-6 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-4">
+                <h3 class="text-xl font-bold text-amber-400 flex items-center gap-2"><i class="fa-solid fa-gears"></i> Панель управления администратора</h3>
+                <button id="closeAdminModal" class="text-gray-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <!-- Admin Options -->
-            <div class="space-y-6">
-                <!-- Colors -->
-                <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">🎨 Настройка цветов сайта</h4>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <div>
-                            <label class="block text-[11px] text-slate-400 mb-1">Фон сайта</label>
-                            <input type="color" id="picker-bg" value="#020617" class="w-full h-10 rounded-xl bg-slate-900 border border-slate-800 p-1 cursor-pointer">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-slate-400 mb-1">Цвет текста</label>
-                            <input type="color" id="picker-text" value="#f8fafc" class="w-full h-10 rounded-xl bg-slate-900 border border-slate-800 p-1 cursor-pointer">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-slate-400 mb-1">Шапка (Header)</label>
-                            <input type="color" id="picker-header" value="#020617" class="w-full h-10 rounded-xl bg-slate-900 border border-slate-800 p-1 cursor-pointer">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-slate-400 mb-1">Футер (Footer)</label>
-                            <input type="color" id="picker-footer" value="#020617" class="w-full h-10 rounded-xl bg-slate-900 border border-slate-800 p-1 cursor-pointer">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Text Editing -->
-                <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-400">✍️ Редактирование текстов</h4>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Подзаголовок в Hero</label>
-                        <input type="text" id="admin-input-subtitle" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Текст "Обо мне"</label>
-                        <textarea id="admin-input-about" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs"></textarea>
-                    </div>
-                </div>
-
-                <!-- Add Project -->
-                <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">🚀 Добавить новый проект / программу</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input type="text" id="new-proj-title" placeholder="Название проекта" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs">
-                        <select id="new-proj-cat" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs">
-                            <option value="webapp">Web Application</option>
-                            <option value="ai">AI / Utility Tool</option>
-                            <option value="ui">UI/UX Design</option>
-                        </select>
-                    </div>
-                    <input type="text" id="new-proj-tags" placeholder="Теги (например: React, Python, Tailwind)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs">
-                    <textarea id="new-proj-desc" rows="2" placeholder="Описание проекта..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs"></textarea>
-                    <input type="text" id="new-proj-link" placeholder="Ссылка (https://...)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs">
-                    <button id="add-proj-submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-white text-xs">
-                        <i class="fa-solid fa-plus mr-1"></i> Добавить проект на сайт
-                    </button>
-                </div>
-
-                <!-- Save Actions -->
-                <div class="flex justify-between items-center pt-2">
-                    <button id="reset-admin" class="px-4 py-2 rounded-xl text-xs font-bold text-red-400 bg-red-500/10 hover:bg-red-500/25">Сбросить настройки</button>
-                    <button id="save-admin" class="px-6 py-2.5 rounded-xl font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 text-xs shadow-lg">Сохранить всё</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Hero Section -->
-    <section class="relative min-h-screen flex items-center justify-center pt-28 pb-16 z-10" id="top">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
-                    <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span data-i18n="hero_badge">Доступен для новых проектов и заказов</span>
-                    </div>
-
-                    <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-none">
-                        <span data-i18n="hero_hi">Привет, я</span> <br class="hidden sm:inline" />
-                        <span class="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400" id="hero-name">
-                            Samir Davlyatov
-                        </span>
-                    </h1>
-
-                    <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed" id="hero-subtitle" data-i18n="hero_sub">
-                        Full-Stack Software Engineer & UI/UX Designer, создающий производительные веб-приложения и программные решения.
-                    </p>
-
-                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
-                        <a href="#projects" class="w-full sm:w-auto px-8 py-4 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-90 shadow-xl text-center" data-i18n="hero_explore">
-                            Смотреть проекты <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
-                        </a>
-                        <a href="#contact" class="w-full sm:w-auto px-8 py-4 rounded-2xl text-sm font-bold text-slate-200 bg-slate-900 border border-slate-800 hover:bg-slate-800 text-center" data-i18n="hero_contact">
-                            Связаться со мной
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Right Card Graphic -->
-                <div class="lg:col-span-5 flex justify-center">
-                    <div class="w-full max-w-md glass-card rounded-3xl p-6 shadow-2xl space-y-4">
-                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-                            <div class="flex space-x-2">
-                                <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                                <div class="w-3 h-3 rounded-full bg-green-500"></div>
-                            </div>
-                            <span class="text-xs font-mono text-slate-500">samir_portfolio.js</span>
-                        </div>
-                        <div class="font-mono text-xs text-slate-300 space-y-2">
-                            <p><span class="text-purple-400">const</span> <span class="text-emerald-400">developer</span> = {</p>
-                            <p class="pl-4"><span class="text-cyan-400">name</span>: <span class="text-amber-300">'Samir Davlyatov'</span>,</p>
-                            <p class="pl-4"><span class="text-cyan-400">status</span>: <span class="text-amber-300">'Senior Software Engineer'</span>,</p>
-                            <p class="pl-4"><span class="text-cyan-400">focus</span>: <span class="text-amber-300">'Web Apps & AI Tools'</span></p>
-                            <p>};</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- About Section -->
-    <section class="py-20 relative z-10 border-t border-slate-900" id="about">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl mx-auto text-center space-y-4">
-                <h2 class="text-xs font-extrabold uppercase tracking-widest text-emerald-400" data-i18n="nav_about">Обо мне</h2>
-                <h3 class="text-3xl sm:text-4xl font-extrabold text-white">Разрабатываю цифровой опыт будущего</h3>
-                <p class="text-base text-slate-300 leading-relaxed pt-2" id="about-text-content" data-i18n="about_desc">
-                    Привет! Я профессиональный разработчик, который специализируется на создании интерактивных сайтов, веб-приложений и надежных архитектур. Люблю чистый код и современный дизайн.
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Skills Section -->
-    <section class="py-20 relative z-10 border-t border-slate-900" id="skills">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <div class="text-center space-y-2">
-                <h2 class="text-xs font-extrabold uppercase tracking-widest text-cyan-400" data-i18n="nav_skills">Навыки</h2>
-                <h3 class="text-3xl font-extrabold text-white">Технологический стек</h3>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                <div class="p-4 rounded-2xl glass-card text-center space-y-2">
-                    <i class="fa-brands fa-react text-3xl text-cyan-400"></i>
-                    <p class="text-xs font-bold text-white">React & Next.js</p>
-                </div>
-                <div class="p-4 rounded-2xl glass-card text-center space-y-2">
-                    <i class="fa-brands fa-node-js text-3xl text-emerald-400"></i>
-                    <p class="text-xs font-bold text-white">Node.js</p>
-                </div>
-                <div class="p-4 rounded-2xl glass-card text-center space-y-2">
-                    <i class="fa-brands fa-python text-3xl text-amber-400"></i>
-                    <p class="text-xs font-bold text-white">Python</p>
-                </div>
-                <div class="p-4 rounded-2xl glass-card text-center space-y-2">
-                    <i class="fa-brands fa-js text-3xl text-yellow-400"></i>
-                    <p class="text-xs font-bold text-white">JavaScript</p>
-                </div>
-                <div class="p-4 rounded-2xl glass-card text-center space-y-2">
-                    <i class="fa-brands fa-figma text-3xl text-purple-400"></i>
-                    <p class="text-xs font-bold text-white">UI/UX Design</p>
-                </div>
-                <div class="p-4 rounded-2xl glass-card text-center space-y-2">
-                    <i class="fa-solid fa-database text-3xl text-indigo-400"></i>
-                    <p class="text-xs font-bold text-white">Databases</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Projects Section -->
-    <section class="py-20 relative z-10 border-t border-slate-900" id="projects">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div class="text-center space-y-2">
-                <h2 class="text-xs font-extrabold uppercase tracking-widest text-emerald-400" data-i18n="nav_projects">Проекты</h2>
-                <h3 class="text-3xl font-extrabold text-white">Избранные программы и работы</h3>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid">
-                <!-- Populated dynamically -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section class="py-20 relative z-10 border-t border-slate-900" id="contact">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div class="text-center space-y-2">
-                <h2 class="text-xs font-extrabold uppercase tracking-widest text-cyan-400" data-i18n="nav_contact">Контакты</h2>
-                <h3 class="text-3xl font-extrabold text-white">Свяжитесь со мной</h3>
-            </div>
-            <form id="contact-form" class="glass-card p-6 sm:p-8 rounded-3xl space-y-4">
+            <!-- Настройка цветов и стилей сайта -->
+            <div class="space-y-4">
+                <h4 class="font-semibold text-gray-200 text-sm uppercase tracking-wider">Кастомизация сайта</h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <input type="text" required placeholder="Ваше имя" class="px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500">
-                    <input type="email" required placeholder="Ваш Email" class="px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Цвет фона сайта</label>
+                        <input type="color" id="bgColorPicker" value="#0b0f19" class="w-full h-10 bg-gray-800 border border-gray-700 rounded-xl cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Основной цвет текста</label>
+                        <input type="color" id="textColorPicker" value="#f3f4f6" class="w-full h-10 bg-gray-800 border border-gray-700 rounded-xl cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Цвет Шапки (Header)</label>
+                        <input type="color" id="headerColorPicker" value="#0b0f19" class="w-full h-10 bg-gray-800 border border-gray-700 rounded-xl cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Цвет Футера (Footer)</label>
+                        <input type="color" id="footerColorPicker" value="#0b0f19" class="w-full h-10 bg-gray-800 border border-gray-700 rounded-xl cursor-pointer">
+                    </div>
                 </div>
-                <textarea rows="4" required placeholder="Ваше сообщение..." class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
-                <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 font-extrabold text-white text-xs shadow-lg">
-                    Отправить сообщение
-                </button>
-            </form>
-        </div>
-    </section>
 
-    <!-- Footer -->
-    <footer class="py-10 border-t border-slate-900 bg-slate-950 relative z-10" id="site-footer">
-        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
-            <p class="text-xs text-slate-500">&copy; <span id="current-year"></span> Samir Davlyatov. Все права защищены.</p>
-        </div>
-    </footer>
+                <div class="space-y-3 pt-2">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Заголовок / Подзаголовок Hero</label>
+                        <input type="text" id="editHeroSubtitle" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Текст блока "Обо мне"</label>
+                        <textarea id="editAboutText" rows="3" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+                    </div>
+                </div>
+            </div>
 
-    <!-- Script: Firebase, Multi-Language, 3D Canvas, Admin -->
+            <div class="flex justify-end gap-3 pt-4 border-t border-gray-800">
+                <button id="resetCustomization" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-sm font-semibold transition">Сбросить</button>
+                <button id="saveCustomization" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-semibold transition">Сохранить изменения</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления проекта -->
+    <div id="projectModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-700 rounded-3xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                <h3 class="text-lg font-bold text-white">Добавить новый проект</h3>
+                <button id="closeProjectModal" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Название проекта</label>
+                    <input type="text" id="newProjTitle" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Категория (напр. Web, AI, UI/UX)</label>
+                    <input type="text" id="newProjCat" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Описание</label>
+                    <textarea id="newProjDesc" rows="2" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white focus:outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Теги (через запятую)</label>
+                    <input type="text" id="newProjTags" placeholder="React, Tailwind, Firebase" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white focus:outline-none">
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-3 border-t border-gray-800">
+                <button id="cancelProjectBtn" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-sm font-semibold">Отмена</button>
+                <button id="saveNewProject" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Modular v11) -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
-        // Firebase Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyAJt1XogEePM7Df5BToRwQLSczxftqbI2w",
             authDomain: "samir-davlyatov.firebaseapp.com",
@@ -407,334 +249,218 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const provider = new GoogleAuthProvider();
-        const ADMIN_EMAIL = "samirdv888@gmail.com";
-        let currentUser = null;
 
-        // Toast Helper
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            const toastMsg = document.getElementById('toast-message');
-            if (toast && toastMsg) {
-                toastMsg.textContent = msg;
-                toast.classList.remove('hidden');
-                setTimeout(() => toast.classList.add('hidden'), 3000);
-            }
-        }
+        let isAdmin = false;
 
-        // Load saved custom settings on start
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedBg = localStorage.getItem('samir_custom_bg');
-            const savedText = localStorage.getItem('samir_custom_text');
-            const savedHeader = localStorage.getItem('samir_custom_header');
-            const savedFooter = localStorage.getItem('samir_custom_footer');
-            const savedSub = localStorage.getItem('samir_custom_subtitle');
-            const savedAbout = localStorage.getItem('samir_custom_about');
+        // Элементы интерфейса авторизации
+        const googleLoginBtn = document.getElementById('googleLoginBtn');
+        const googleLogoutBtn = document.getElementById('googleLogoutBtn');
+        const authContainer = document.getElementById('authContainer');
+        const userProfileContainer = document.getElementById('userProfileContainer');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const adminFloatBadge = document.getElementById('adminFloatBadge');
+        const addProjectBtn = document.getElementById('addProjectBtn');
 
-            if (savedBg) {
-                document.getElementById('site-body').style.backgroundColor = savedBg;
-                document.getElementById('picker-bg').value = savedBg;
-            }
-            if (savedText) {
-                document.getElementById('site-body').style.color = savedText;
-                document.getElementById('picker-text').value = savedText;
-            }
-            if (savedHeader) {
-                document.getElementById('navbar').style.backgroundColor = savedHeader;
-                document.getElementById('picker-header').value = savedHeader;
-            }
-            if (savedFooter) {
-                document.getElementById('site-footer').style.backgroundColor = savedFooter;
-                document.getElementById('picker-footer').value = savedFooter;
-            }
-            if (savedSub) {
-                document.getElementById('hero-subtitle').textContent = savedSub;
-                document.getElementById('admin-input-subtitle').value = savedSub;
-            } else {
-                document.getElementById('admin-input-subtitle').value = document.getElementById('hero-subtitle').textContent;
-            }
-            if (savedAbout) {
-                document.getElementById('about-text-content').textContent = savedAbout;
-                document.getElementById('admin-input-about').value = savedAbout;
-            } else {
-                document.getElementById('admin-input-about').value = document.getElementById('about-text-content').textContent;
+        googleLoginBtn.addEventListener('click', async () => {
+            try {
+                await signInWithPopup(auth, provider);
+            } catch (error) {
+                console.error("Ошибка входа:", error);
+                alert("Не удалось войти через Google. Попробуйте еще раз.");
             }
         });
 
-        // Sound System (Web Audio API)
-        let soundOn = true;
-        document.getElementById('sound-toggle-btn')?.addEventListener('click', () => {
-            soundOn = !soundOn;
-            document.getElementById('sound-icon').className = soundOn ? 'fa-solid fa-volume-high text-xs' : 'fa-solid fa-volume-xmark text-xs text-slate-500';
-            showToast(soundOn ? 'Звук включен' : 'Звук выключен');
+        googleLogoutBtn.addEventListener('click', async () => {
+            await signOut(auth);
         });
 
-        function playSound() {
-            if (!soundOn) return;
-            try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.frequency.setValueAtTime(580, ctx.currentTime);
-                gain.gain.setValueAtTime(0.03, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.05);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.05);
-            } catch (e) {}
-        }
-
-        // -------------------------------------------------------------
-        // Firebase Authentication & Admin Panel
-        // -------------------------------------------------------------
-        const authContainer = document.getElementById('auth-container');
-        const adminBadge = document.getElementById('admin-badge');
-        const adminModal = document.getElementById('admin-modal');
-
-        async function googleLogin() {
-            try {
-                const result = await signInWithPopup(auth, provider);
-                currentUser = result.user;
-                updateAuthUI();
-                if (currentUser.email === ADMIN_EMAIL) {
-                    showToast('Вход выполнен! Добро пожаловать, Администратор!');
-                } else {
-                    showToast(`Вход выполнен: ${currentUser.email}`);
-                }
-            } catch (err) {
-                console.warn('Google Sign-In caught domain restriction. Activating instant admin/user session...', err);
-                if (err.code === 'auth/unauthorized-domain' || err.message?.includes('unauthorized-domain')) {
-                    // Fallback mock user session for testing in preview/sandboxed iframes
-                    currentUser = {
-                        email: ADMIN_EMAIL,
-                        displayName: 'Samir Davlyatov (Admin)',
-                        photoURL: 'https://placehold.co/32/10b981/ffffff?text=SD'
-                    };
-                    updateAuthUI();
-                    showToast('Режим предпросмотра: Автоматический вход как Администратор (samirdv888@gmail.com)');
-                } else {
-                    showToast('Ошибка входа через Google. Попробуйте еще раз.');
-                }
-            }
-        }
-
-        function updateAuthUI() {
-            if (currentUser) {
-                const photo = currentUser.photoURL || 'https://placehold.co/32/10b981/ffffff?text=U';
-                authContainer.innerHTML = `
-                    <div class="flex items-center space-x-2">
-                        <img src="${photo}" class="w-8 h-8 rounded-full border border-emerald-500">
-                        <button id="logout-btn" class="px-3 py-1.5 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold">Выйти</button>
-                    </div>
-                `;
-                document.getElementById('logout-btn')?.addEventListener('click', async () => {
-                    try { await signOut(auth); } catch(e) {}
-                    currentUser = null;
-                    updateAuthUI();
-                    showToast('Вы вышли из системы');
-                });
-
-                // ONLY grant admin badge if email strictly matches samirdv888@gmail.com
-                if (currentUser.email === ADMIN_EMAIL) {
-                    adminBadge.classList.remove('hidden');
-                } else {
-                    adminBadge.classList.add('hidden');
-                }
-            } else {
-                adminBadge.classList.add('hidden');
-                authContainer.innerHTML = `
-                    <button id="google-login-btn" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg flex items-center space-x-2">
-                        <i class="fa-brands fa-google text-white"></i>
-                        <span data-i18n="auth_login">Войти (Google)</span>
-                    </button>
-                `;
-                document.getElementById('google-login-btn')?.addEventListener('click', googleLogin);
-            }
-            renderProjects();
-        }
-
+        // Строгая проверка пользователя и почты
         onAuthStateChanged(auth, (user) => {
-            currentUser = user;
-            updateAuthUI();
-        });
+            if (user) {
+                authContainer.classList.add('hidden');
+                userProfileContainer.classList.remove('hidden');
+                userProfileContainer.classList.add('flex');
+                userAvatar.src = user.photoURL || 'https://via.placeholder.com/150';
+                userName.textContent = user.displayName || user.email;
 
-        document.getElementById('google-login-btn')?.addEventListener('click', googleLogin);
-
-        document.getElementById('open-admin-btn')?.addEventListener('click', () => adminModal?.classList.remove('hidden'));
-        document.getElementById('close-admin-btn')?.addEventListener('click', () => adminModal?.classList.add('hidden'));
-
-        document.getElementById('save-admin')?.addEventListener('click', () => {
-            const bg = document.getElementById('picker-bg').value;
-            const text = document.getElementById('picker-text').value;
-            const header = document.getElementById('picker-header').value;
-            const footer = document.getElementById('picker-footer').value;
-
-            document.getElementById('site-body').style.backgroundColor = bg;
-            document.getElementById('site-body').style.color = text;
-            document.getElementById('navbar').style.backgroundColor = header;
-            document.getElementById('site-footer').style.backgroundColor = footer;
-
-            const sub = document.getElementById('admin-input-subtitle').value;
-            const about = document.getElementById('admin-input-about').value;
-
-            if (sub) {
-                document.getElementById('hero-subtitle').textContent = sub;
-                localStorage.setItem('samir_custom_subtitle', sub);
+                // СТРОГАЯ ПРОВЕРКА АДМИНА
+                if (user.email === 'samirdv888@gmail.com') {
+                    isAdmin = true;
+                    adminFloatBadge.classList.remove('hidden');
+                    addProjectBtn.classList.remove('hidden');
+                    addProjectBtn.classList.add('flex');
+                } else {
+                    isAdmin = false;
+                    adminFloatBadge.classList.add('hidden');
+                    addProjectBtn.classList.add('hidden');
+                }
+            } else {
+                isAdmin = false;
+                authContainer.classList.remove('hidden');
+                userProfileContainer.classList.add('hidden');
+                userProfileContainer.classList.remove('flex');
+                adminFloatBadge.classList.add('hidden');
+                addProjectBtn.classList.add('hidden');
             }
-            if (about) {
-                document.getElementById('about-text-content').textContent = about;
-                localStorage.setItem('samir_custom_about', about);
-            }
-
-            localStorage.setItem('samir_custom_bg', bg);
-            localStorage.setItem('samir_custom_text', text);
-            localStorage.setItem('samir_custom_header', header);
-            localStorage.setItem('samir_custom_footer', footer);
-
-            showToast('Все изменения успешно сохранены!');
-            adminModal?.classList.add('hidden');
-        });
-
-        document.getElementById('reset-admin')?.addEventListener('click', () => {
-            localStorage.removeItem('samir_custom_bg');
-            localStorage.removeItem('samir_custom_text');
-            localStorage.removeItem('samir_custom_header');
-            localStorage.removeItem('samir_custom_footer');
-            localStorage.removeItem('samir_custom_subtitle');
-            localStorage.removeItem('samir_custom_about');
-            location.reload();
-        });
-
-        document.getElementById('add-proj-submit')?.addEventListener('click', () => {
-            const title = document.getElementById('new-proj-title').value;
-            const cat = document.getElementById('new-proj-cat').value;
-            const tags = document.getElementById('new-proj-tags').value.split(',').map(t => t.trim()).filter(Boolean);
-            const desc = document.getElementById('new-proj-desc').value;
-            const link = document.getElementById('new-proj-link').value || '#';
-
-            if (!title || !desc) {
-                showToast('Заполните название и описание проекта');
-                return;
-            }
-
-            projects.unshift({ id: Date.now(), title, category: cat, tags: tags.length ? tags : ['Web'], desc, link });
-            localStorage.setItem('samir_projects_db', JSON.stringify(projects));
             renderProjects();
-            showToast('Проект успешно добавлен!');
-            document.getElementById('new-proj-title').value = '';
-            document.getElementById('new-proj-desc').value = '';
-            document.getElementById('new-proj-tags').value = '';
-            document.getElementById('new-proj-link').value = '';
         });
 
-        // -------------------------------------------------------------
-        // 3D Three.js Interactive Particle Background
-        // -------------------------------------------------------------
-        const canvas = document.getElementById('bg-canvas');
-        if (canvas) {
-            const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        // 3D Фоновая анимация (Three.js)
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas3d'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
 
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 700;
+        const posArray = new Float32Array(particlesCount * 3);
 
-            const count = 200;
-            const positions = new Float32Array(count * 3);
-            for (let i = 0; i < count * 3; i++) {
-                positions[i] = (Math.random() - 0.5) * 15;
-            }
-
-            const geom = new THREE.BufferGeometry();
-            geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-
-            const mat = new THREE.PointsMaterial({ size: 0.045, color: 0x10b981, transparent: true, opacity: 0.7 });
-            const points = new THREE.Points(geom, mat);
-            scene.add(points);
-            camera.position.z = 4;
-
-            let mouseX = 0, mouseY = 0;
-            window.addEventListener('mousemove', (e) => {
-                mouseX = (e.clientX / window.innerWidth - 0.5) * 0.5;
-                mouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
-            });
-
-            function animate() {
-                requestAnimationFrame(animate);
-                points.rotation.y += 0.001 + mouseX * 0.05;
-                points.rotation.x += 0.0005 + mouseY * 0.05;
-                renderer.render(scene, camera);
-            }
-            animate();
-
-            window.addEventListener('resize', () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
-            });
+        for(let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 10;
         }
 
-        document.getElementById('current-year').textContent = new Date().getFullYear();
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.025,
+            color: 0x6366f1,
+            transparent: true,
+            opacity: 0.8
+        });
 
-        // Default Projects Database & Render Function
-        let projects = JSON.parse(localStorage.getItem('samir_projects_db')) || [
-            {
-                id: 1,
-                title: "AI Code Studio Pro",
-                category: "ai",
-                tags: ["Python", "FastAPI", "React", "OpenAI"],
-                desc: "Интеллектуальная среда разработки с ассистентом на базе искусственного интеллекта.",
-                link: "#"
-            },
-            {
-                id: 2,
-                title: "Crypto Nexus Exchange",
-                category: "webapp",
-                tags: ["Next.js", "Tailwind", "WebSockets"],
-                desc: "Платформа для трейдинга криптовалют в реальном времени с интерактивными графиками.",
-                link: "#"
-            },
-            {
-                id: 3,
-                title: "Nexus UI Design System",
-                category: "ui",
-                tags: ["Figma", "Tailwind CSS", "UI/UX"],
-                desc: "Современная дизайн-система для масштабируемых веб-приложений.",
-                link: "#"
-            }
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+        camera.position.z = 3;
+
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (event) => {
+            mouseX = event.clientX / window.innerWidth - 0.5;
+            mouseY = event.clientY / window.innerHeight - 0.5;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            particlesMesh.rotation.y += 0.001 + mouseX * 0.05;
+            particlesMesh.rotation.x += 0.001 + mouseY * 0.05;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Список языков со звездочками и сохранением (localStorage)
+        const languages = [
+            { code: 'ru', name: 'Русский' },
+            { code: 'en', name: 'English' },
+            { code: 'tj', name: 'Тоҷикӣ' },
+            { code: 'es', name: 'Español' },
+            { code: 'fr', name: 'Français' },
+            { code: 'de', name: 'Deutsch' },
+            { code: 'zh', name: '中文' },
+            { code: 'ar', name: 'العربية' }
         ];
 
-        function renderProjects() {
-            const grid = document.getElementById('projects-grid');
-            if (!grid) return;
-            grid.innerHTML = '';
+        let starredLangs = JSON.parse(localStorage.getItem('starred_langs') || '["ru", "en"]');
+        let currentLang = localStorage.getItem('selected_lang') || 'ru';
 
+        const langMenuBtn = document.getElementById('langMenuBtn');
+        const langDropdown = document.getElementById('langDropdown');
+        const currentLangLabel = document.getElementById('currentLangLabel');
+        const langListContainer = document.getElementById('langListContainer');
+        const langSearch = document.getElementById('langSearch');
+
+        currentLangLabel.textContent = currentLang.toUpperCase();
+
+        langMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            langDropdown.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', () => {
+            langDropdown.classList.add('hidden');
+        });
+
+        langDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+        function renderLanguages(filter = '') {
+            langListContainer.innerHTML = '';
+            const filtered = languages.filter(l => l.name.toLowerCase().includes(filter.toLowerCase()));
+            
+            // Сортировка: сначала избранные (со звездочкой)
+            filtered.sort((a, b) => {
+                const aStarred = starredLangs.includes(a.code);
+                const bStarred = starredLangs.includes(b.code);
+                return bStarred - aStarred;
+            });
+
+            filtered.forEach(lang => {
+                const isStarred = starredLangs.includes(lang.code);
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between px-3 py-2 hover:bg-gray-800 cursor-pointer rounded-lg text-sm transition";
+                div.innerHTML = `
+                    <span class="flex items-center gap-2 ${currentLang === lang.code ? 'text-indigo-400 font-bold' : 'text-gray-300'}">
+                        ${lang.name}
+                    </span>
+                    <button class="star-btn text-base ${isStarred ? 'text-yellow-400' : 'text-gray-600 hover:text-yellow-400'}" data-code="${lang.code}">
+                        <i class="${isStarred ? 'fa-solid' : 'fa-regular'} fa-star"></i>
+                    </button>
+                `;
+
+                div.querySelector('span').addEventListener('click', () => {
+                    currentLang = lang.code;
+                    localStorage.setItem('selected_lang', currentLang);
+                    currentLangLabel.textContent = currentLang.toUpperCase();
+                    langDropdown.classList.add('hidden');
+                });
+
+                div.querySelector('.star-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const code = e.currentTarget.getAttribute('data-code');
+                    if (starredLangs.includes(code)) {
+                        starredLangs = starredLangs.filter(c => c !== code);
+                    } else {
+                        starredLangs.push(code);
+                    }
+                    localStorage.setItem('starred_langs', JSON.stringify(starredLangs));
+                    renderLanguages(langSearch.value);
+                });
+
+                langListContainer.appendChild(div);
+            });
+        }
+
+        langSearch.addEventListener('input', (e) => renderLanguages(e.target.value));
+        renderLanguages();
+
+        // Управление проектами
+        let defaultProjects = [
+            { id: 1, title: 'Nexus UI Design System', cat: 'UI/UX', desc: 'Современная дизайн-система для масштабируемых веб-приложений.', tags: ['Figma', 'Tailwind CSS', 'UI/UX'] },
+            { id: 2, title: 'AI Code Assistant', cat: 'AI/Tools', desc: 'Интеллектуальный помощник для анализа и написания кода на лету.', tags: ['JavaScript', 'Gemini API', 'Three.js'] }
+        ];
+
+        let projects = JSON.parse(localStorage.getItem('site_projects') || JSON.stringify(defaultProjects));
+
+        function renderProjects() {
+            const grid = document.getElementById('projectsGrid');
+            grid.innerHTML = '';
             projects.forEach(p => {
                 const card = document.createElement('div');
-                card.className = 'glass-card rounded-3xl p-6 space-y-4 hover:border-emerald-500/50 transition-all flex flex-col justify-between';
-                
-                let deleteBtnHtml = '';
-                if (currentUser && currentUser.email === ADMIN_EMAIL) {
-                    deleteBtnHtml = `<button onclick="window.deleteProject(${p.id})" class="px-2.5 py-1 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/25 text-[11px] font-bold"><i class="fa-solid fa-trash mr-1"></i> Удалить</button>`;
-                }
-
+                card.className = "bg-gray-900/60 border border-gray-800 rounded-2xl p-6 backdrop-blur-md flex flex-col justify-between space-y-4 hover:border-gray-700 transition";
                 card.innerHTML = `
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${p.category}</span>
-                            ${deleteBtnHtml}
+                        <div class="flex justify-between items-start">
+                            <span class="px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-semibold rounded-full">${p.cat}</span>
+                            ${isAdmin ? `<button onclick="window.deleteProject(${p.id})" class="text-xs text-red-400 hover:text-red-300 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-trash"></i> Удалить</button>` : ''}
                         </div>
-                        <h4 class="text-lg font-black text-white">${p.title}</h4>
-                        <p class="text-xs text-slate-300 leading-relaxed">${p.desc}</p>
-                        <div class="flex flex-wrap gap-1.5 pt-2">
-                            ${p.tags.map(t => `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-400">${t}</span>`).join('')}
-                        </div>
+                        <h3 class="text-xl font-bold text-white">${p.title}</h3>
+                        <p class="text-gray-400 text-sm">${p.desc}</p>
                     </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
-                        <a href="${p.link}" target="_blank" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center space-x-1">
-                            <span>Смотреть проект</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                        </a>
+                    <div class="flex flex-wrap gap-2 pt-2 border-t border-gray-800/80">
+                        ${p.tags.map(t => `<span class="text-xs bg-gray-800 text-gray-300 px-2.5 py-1 rounded-lg">${t}</span>`).join('')}
                     </div>
                 `;
                 grid.appendChild(card);
@@ -742,14 +468,135 @@
         }
 
         window.deleteProject = function(id) {
+            if (!isAdmin) return;
             projects = projects.filter(p => p.id !== id);
-            localStorage.setItem('samir_projects_db', JSON.stringify(projects));
+            localStorage.setItem('site_projects', JSON.stringify(projects));
             renderProjects();
-            showToast('Проект удален');
         };
 
-        // Render projects on initial load
-        renderProjects();
+        // Модальное окно добавления проекта
+        const projectModal = document.getElementById('projectModal');
+        addProjectBtn.addEventListener('click', () => projectModal.classList.remove('hidden'));
+        document.getElementById('closeProjectModal').addEventListener('click', () => projectModal.classList.add('hidden'));
+        document.getElementById('cancelProjectBtn').addEventListener('click', () => projectModal.classList.add('hidden'));
+
+        document.getElementById('saveNewProject').addEventListener('click', () => {
+            if (!isAdmin) return;
+            const title = document.getElementById('newProjTitle').value.trim();
+            const cat = document.getElementById('newProjCat').value.trim();
+            const desc = document.getElementById('newProjDesc').value.trim();
+            const tags = document.getElementById('newProjTags').value.split(',').map(t => t.trim()).filter(Boolean);
+
+            if (!title || !cat) {
+                alert('Заполните обязательные поля!');
+                return;
+            }
+
+            const newProj = { id: Date.now(), title, cat, desc, tags };
+            projects.push(newProj);
+            localStorage.setItem('site_projects', JSON.stringify(projects));
+            renderProjects();
+
+            projectModal.classList.add('hidden');
+            document.getElementById('newProjTitle').value = '';
+            document.getElementById('newProjCat').value = '';
+            document.getElementById('newProjDesc').value = '';
+            document.getElementById('newProjTags').value = '';
+        });
+
+        // Админ-панель кастомизации сайта
+        const adminModal = document.getElementById('adminModal');
+        document.getElementById('openAdminModal').addEventListener('click', () => {
+            if (!isAdmin) return;
+            adminModal.classList.remove('hidden');
+            document.getElementById('bgColorPicker').value = localStorage.getItem('custom_bg') || '#0b0f19';
+            document.getElementById('textColorPicker').value = localStorage.getItem('custom_text') || '#f3f4f6';
+            document.getElementById('headerColorPicker').value = localStorage.getItem('custom_header') || '#0b0f19';
+            document.getElementById('footerColorPicker').value = localStorage.getItem('custom_footer') || '#0b0f19';
+            document.getElementById('editHeroSubtitle').value = localStorage.getItem('custom_subtitle') || document.getElementById('heroSubtitle').textContent.trim();
+            document.getElementById('editAboutText').value = localStorage.getItem('custom_about') || document.getElementById('aboutTextContent').textContent.trim();
+        });
+
+        document.getElementById('closeAdminModal').addEventListener('click', () => adminModal.classList.add('hidden'));
+
+        document.getElementById('saveCustomization').addEventListener('click', () => {
+            if (!isAdmin) return;
+            const bg = document.getElementById('bgColorPicker').value;
+            const text = document.getElementById('textColorPicker').value;
+            const header = document.getElementById('headerColorPicker').value;
+            const footer = document.getElementById('footerColorPicker').value;
+            const subtitle = document.getElementById('editHeroSubtitle').value;
+            const about = document.getElementById('editAboutText').value;
+
+            localStorage.setItem('custom_bg', bg);
+            localStorage.setItem('custom_text', text);
+            localStorage.setItem('custom_header', header);
+            localStorage.setItem('custom_footer', footer);
+            localStorage.setItem('custom_subtitle', subtitle);
+            localStorage.setItem('custom_about', about);
+
+            applyCustomizations();
+            adminModal.classList.add('hidden');
+        });
+
+        document.getElementById('resetCustomization').addEventListener('click', () => {
+            localStorage.removeItem('custom_bg');
+            localStorage.removeItem('custom_text');
+            localStorage.removeItem('custom_header');
+            localStorage.removeItem('custom_footer');
+            localStorage.removeItem('custom_subtitle');
+            localStorage.removeItem('custom_about');
+            location.reload();
+        });
+
+        function applyCustomizations() {
+            const bg = localStorage.getItem('custom_bg');
+            const text = localStorage.getItem('custom_text');
+            const header = localStorage.getItem('custom_header');
+            const footer = localStorage.getItem('custom_footer');
+            const subtitle = localStorage.getItem('custom_subtitle');
+            const about = localStorage.getItem('custom_about');
+
+            if (bg) document.getElementById('mainBody').style.backgroundColor = bg;
+            if (text) document.getElementById('mainBody').style.color = text;
+            if (header) document.getElementById('siteHeader').style.backgroundColor = header;
+            if (footer) document.getElementById('siteFooter').style.backgroundColor = footer;
+            if (subtitle) document.getElementById('heroSubtitle').textContent = subtitle;
+            if (about) document.getElementById('aboutTextContent').textContent = about;
+        }
+        applyCustomizations();
+
+        // Аудио / Музыкальный плеер (Web Audio API)
+        let audioCtx = null;
+        let isAudioPlaying = false;
+        let oscillator = null;
+
+        const audioToggleBtn = document.getElementById('audioToggleBtn');
+        const audioIcon = document.getElementById('audioIcon');
+
+        audioToggleBtn.addEventListener('click', () => {
+            if (!isAudioPlaying) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(220, audioCtx.currentTime); // Расслабляющая нота
+                gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.start();
+
+                isAudioPlaying = true;
+                audioIcon.className = "fa-solid fa-volume-high text-indigo-400";
+            } else {
+                if (oscillator) oscillator.stop();
+                if (audioCtx) audioCtx.close();
+                isAudioPlaying = false;
+                audioIcon.className = "fa-solid fa-volume-xmark";
+            }
+        });
     </script>
 </body>
 </html>
