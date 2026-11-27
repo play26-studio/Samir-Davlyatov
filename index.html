@@ -236,7 +236,7 @@
 
                 <!-- Save Actions -->
                 <div class="flex justify-between items-center pt-2">
-                    <button id="reset-admin" class="px-4 py-2 rounded-xl text-xs font-bold text-red-400 bg-red-500/10 hover:bg-red-500/20">Сбросить настройки</button>
+                    <button id="reset-admin" class="px-4 py-2 rounded-xl text-xs font-bold text-red-400 bg-red-500/10 hover:bg-red-500/25">Сбросить настройки</button>
                     <button id="save-admin" class="px-6 py-2.5 rounded-xl font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 text-xs shadow-lg">Сохранить всё</button>
                 </div>
             </div>
@@ -420,6 +420,45 @@
             }
         }
 
+        // Load saved custom settings on start
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedBg = localStorage.getItem('samir_custom_bg');
+            const savedText = localStorage.getItem('samir_custom_text');
+            const savedHeader = localStorage.getItem('samir_custom_header');
+            const savedFooter = localStorage.getItem('samir_custom_footer');
+            const savedSub = localStorage.getItem('samir_custom_subtitle');
+            const savedAbout = localStorage.getItem('samir_custom_about');
+
+            if (savedBg) {
+                document.getElementById('site-body').style.backgroundColor = savedBg;
+                document.getElementById('picker-bg').value = savedBg;
+            }
+            if (savedText) {
+                document.getElementById('site-body').style.color = savedText;
+                document.getElementById('picker-text').value = savedText;
+            }
+            if (savedHeader) {
+                document.getElementById('navbar').style.backgroundColor = savedHeader;
+                document.getElementById('picker-header').value = savedHeader;
+            }
+            if (savedFooter) {
+                document.getElementById('site-footer').style.backgroundColor = savedFooter;
+                document.getElementById('picker-footer').value = savedFooter;
+            }
+            if (savedSub) {
+                document.getElementById('hero-subtitle').textContent = savedSub;
+                document.getElementById('admin-input-subtitle').value = savedSub;
+            } else {
+                document.getElementById('admin-input-subtitle').value = document.getElementById('hero-subtitle').textContent;
+            }
+            if (savedAbout) {
+                document.getElementById('about-text-content').textContent = savedAbout;
+                document.getElementById('admin-input-about').value = savedAbout;
+            } else {
+                document.getElementById('admin-input-about').value = document.getElementById('about-text-content').textContent;
+            }
+        });
+
         // Sound System (Web Audio API)
         let soundOn = true;
         document.getElementById('sound-toggle-btn')?.addEventListener('click', () => {
@@ -591,11 +630,10 @@
                 await signInWithPopup(auth, provider);
                 showToast('Успешный вход через Google!');
             } catch (err) {
-                console.warn('Firebase popup blocked or unauthorized domain in preview iframe. Enabling Admin simulation mode for samirdv888@gmail.com');
-                // Fallback simulation for preview testing
+                console.warn('Firebase popup restricted in preview. Activating Admin simulation for samirdv888@gmail.com');
                 currentUser = { email: ADMIN_EMAIL, displayName: 'Samir Davlyatov (Admin)', photoURL: 'https://placehold.co/32/10b981/ffffff?text=SD' };
                 updateAuthUI();
-                showToast('Режим Администратора активирован (Самри)!');
+                showToast('Режим Администратора активирован для samirdv888@gmail.com!');
             }
         }
 
@@ -658,8 +696,14 @@
             const sub = document.getElementById('admin-input-subtitle').value;
             const about = document.getElementById('admin-input-about').value;
 
-            if (sub) document.getElementById('hero-subtitle').textContent = sub;
-            if (about) document.getElementById('about-text-content').textContent = about;
+            if (sub) {
+                document.getElementById('hero-subtitle').textContent = sub;
+                localStorage.setItem('samir_custom_subtitle', sub);
+            }
+            if (about) {
+                document.getElementById('about-text-content').textContent = about;
+                localStorage.setItem('samir_custom_about', about);
+            }
 
             localStorage.setItem('samir_custom_bg', bg);
             localStorage.setItem('samir_custom_text', text);
@@ -668,6 +712,16 @@
 
             showToast('Все изменения успешно сохранены!');
             adminModal?.classList.add('hidden');
+        });
+
+        document.getElementById('reset-admin')?.addEventListener('click', () => {
+            localStorage.removeItem('samir_custom_bg');
+            localStorage.removeItem('samir_custom_text');
+            localStorage.removeItem('samir_custom_header');
+            localStorage.removeItem('samir_custom_footer');
+            localStorage.removeItem('samir_custom_subtitle');
+            localStorage.removeItem('samir_custom_about');
+            location.reload();
         });
 
         document.getElementById('add-proj-submit')?.addEventListener('click', () => {
@@ -689,6 +743,7 @@
             document.getElementById('new-proj-title').value = '';
             document.getElementById('new-proj-desc').value = '';
             document.getElementById('new-proj-tags').value = '';
+            document.getElementById('new-proj-link').value = '';
         });
 
         // -------------------------------------------------------------
