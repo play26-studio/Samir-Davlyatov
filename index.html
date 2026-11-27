@@ -114,7 +114,7 @@
                     <h2 class="text-3xl font-bold">Мои Проекты</h2>
                     <p class="text-gray-400 text-sm mt-1">Программы и приложения, созданные мной</p>
                 </div>
-                <!-- Кнопка добавления проекта (появляется только у samirdv888@gmail.com) -->
+                <!-- Кнопка добавления проекта (видна только samirdv888@gmail.com) -->
                 <button id="addProjectBtn" class="hidden items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-semibold text-sm shadow-lg transition">
                     <i class="fa-solid fa-plus"></i> Добавить проект
                 </button>
@@ -122,7 +122,7 @@
 
             <!-- Список проектов -->
             <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Карточки рендерятся через JS -->
+                <!-- Карточки загружаются из Firestore -->
             </div>
         </section>
 
@@ -143,7 +143,7 @@
         <p>© 2026 Samir Davlyatov. Все права защищены.</p>
     </footer>
 
-    <!-- Плавающая кнопка админ-панели (видна только если вошел samirdv888@gmail.com) -->
+    <!-- Плавающая кнопка админ-панели -->
     <div id="adminFloatBadge" class="fixed bottom-6 right-6 z-50 hidden">
         <button id="openAdminModal" class="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white rounded-2xl shadow-2xl font-bold border border-amber-300/30 transition transform hover:scale-105">
             <i class="fa-solid fa-crown text-yellow-200"></i> Кабинет Администратора
@@ -158,7 +158,7 @@
                 <button id="closeAdminModal" class="text-gray-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <!-- Настройка цветов и стилей сайта -->
+            <!-- Настройка цветов и стилей -->
             <div class="space-y-4">
                 <h4 class="font-semibold text-gray-200 text-sm uppercase tracking-wider">Кастомизация сайта</h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -203,7 +203,7 @@
     <div id="projectModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-gray-900 border border-gray-700 rounded-3xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
             <div class="flex justify-between items-center border-b border-gray-800 pb-3">
-                <h3 class="text-lg font-bold text-white">Добавить новый проект</h3>
+                <h3 class="text-lg font-bold text-white">Добавить новый проект в облако</h3>
                 <button id="closeProjectModal" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="space-y-3">
@@ -231,10 +231,11 @@
         </div>
     </div>
 
-    <!-- Firebase SDK (Modular v11) -->
+    <!-- Firebase SDK (Modular v11) + Firestore -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+        import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJt1XogEePM7Df5BToRwQLSczxftqbI2w",
@@ -248,11 +249,11 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        const db = getFirestore(app);
         const provider = new GoogleAuthProvider();
 
         let isAdmin = false;
 
-        // Элементы интерфейса авторизации
         const googleLoginBtn = document.getElementById('googleLoginBtn');
         const googleLogoutBtn = document.getElementById('googleLogoutBtn');
         const authContainer = document.getElementById('authContainer');
@@ -267,7 +268,7 @@
                 await signInWithPopup(auth, provider);
             } catch (error) {
                 console.error("Ошибка входа:", error);
-                alert("Не удалось войти через Google. Попробуйте еще раз.");
+                alert("Не удалось войти через Google. Убедитесь, что домен добавлен в Authorized Domains в Firebase.");
             }
         });
 
@@ -275,7 +276,6 @@
             await signOut(auth);
         });
 
-        // Строгая проверка пользователя и почты
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 authContainer.classList.add('hidden');
@@ -284,7 +284,6 @@
                 userAvatar.src = user.photoURL || 'https://via.placeholder.com/150';
                 userName.textContent = user.displayName || user.email;
 
-                // СТРОГАЯ ПРОВЕРКА АДМИНА
                 if (user.email === 'samirdv888@gmail.com') {
                     isAdmin = true;
                     adminFloatBadge.classList.remove('hidden');
@@ -303,10 +302,10 @@
                 adminFloatBadge.classList.add('hidden');
                 addProjectBtn.classList.add('hidden');
             }
-            renderProjects();
+            loadProjects();
         });
 
-        // 3D Фоновая анимация (Three.js)
+        // 3D Фоновая анимация
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
         const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas3d'), alpha: true });
@@ -352,7 +351,7 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // Список языков со звездочками и сохранением (localStorage)
+        // Языки со звездочками
         const languages = [
             { code: 'ru', name: 'Русский' },
             { code: 'en', name: 'English' },
@@ -380,31 +379,20 @@
             langDropdown.classList.toggle('hidden');
         });
 
-        document.addEventListener('click', () => {
-            langDropdown.classList.add('hidden');
-        });
-
+        document.addEventListener('click', () => langDropdown.classList.add('hidden'));
         langDropdown.addEventListener('click', (e) => e.stopPropagation());
 
         function renderLanguages(filter = '') {
             langListContainer.innerHTML = '';
             const filtered = languages.filter(l => l.name.toLowerCase().includes(filter.toLowerCase()));
-            
-            // Сортировка: сначала избранные (со звездочкой)
-            filtered.sort((a, b) => {
-                const aStarred = starredLangs.includes(a.code);
-                const bStarred = starredLangs.includes(b.code);
-                return bStarred - aStarred;
-            });
+            filtered.sort((a, b) => starredLangs.includes(b.code) - starredLangs.includes(a.code));
 
             filtered.forEach(lang => {
                 const isStarred = starredLangs.includes(lang.code);
                 const div = document.createElement('div');
                 div.className = "flex items-center justify-between px-3 py-2 hover:bg-gray-800 cursor-pointer rounded-lg text-sm transition";
                 div.innerHTML = `
-                    <span class="flex items-center gap-2 ${currentLang === lang.code ? 'text-indigo-400 font-bold' : 'text-gray-300'}">
-                        ${lang.name}
-                    </span>
+                    <span class="flex items-center gap-2 ${currentLang === lang.code ? 'text-indigo-400 font-bold' : 'text-gray-300'}">${lang.name}</span>
                     <button class="star-btn text-base ${isStarred ? 'text-yellow-400' : 'text-gray-600 hover:text-yellow-400'}" data-code="${lang.code}">
                         <i class="${isStarred ? 'fa-solid' : 'fa-regular'} fa-star"></i>
                     </button>
@@ -436,42 +424,66 @@
         langSearch.addEventListener('input', (e) => renderLanguages(e.target.value));
         renderLanguages();
 
-        // Управление проектами
-        let defaultProjects = [
-            { id: 1, title: 'Nexus UI Design System', cat: 'UI/UX', desc: 'Современная дизайн-система для масштабируемых веб-приложений.', tags: ['Figma', 'Tailwind CSS', 'UI/UX'] },
-            { id: 2, title: 'AI Code Assistant', cat: 'AI/Tools', desc: 'Интеллектуальный помощник для анализа и написания кода на лету.', tags: ['JavaScript', 'Gemini API', 'Three.js'] }
-        ];
-
-        let projects = JSON.parse(localStorage.getItem('site_projects') || JSON.stringify(defaultProjects));
-
-        function renderProjects() {
+        // Загрузка проектов из Firestore (общая база для всех)
+        async function loadProjects() {
             const grid = document.getElementById('projectsGrid');
-            grid.innerHTML = '';
-            projects.forEach(p => {
-                const card = document.createElement('div');
-                card.className = "bg-gray-900/60 border border-gray-800 rounded-2xl p-6 backdrop-blur-md flex flex-col justify-between space-y-4 hover:border-gray-700 transition";
-                card.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-start">
-                            <span class="px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-semibold rounded-full">${p.cat}</span>
-                            ${isAdmin ? `<button onclick="window.deleteProject(${p.id})" class="text-xs text-red-400 hover:text-red-300 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-trash"></i> Удалить</button>` : ''}
+            grid.innerHTML = '<p class="text-gray-500 text-sm col-span-3 text-center">Загрузка проектов из облака...</p>';
+            
+            try {
+                const querySnapshot = await getDocs(collection(db, "projects"));
+                grid.innerHTML = '';
+                
+                if (querySnapshot.empty) {
+                    // Если база пустая, создадим дефолтные проекты автоматически
+                    const defaultProjs = [
+                        { title: 'Nexus UI Design System', cat: 'UI/UX', desc: 'Современная дизайн-система для веб-приложений.', tags: ['Figma', 'Tailwind', 'UI/UX'] },
+                        { title: 'AI Code Assistant', cat: 'AI/Tools', desc: 'Интеллектуальный помощник для работы с кодом.', tags: ['JS', 'Gemini API', 'Three.js'] }
+                    ];
+                    for (let p of defaultProjs) {
+                        await addDoc(collection(db, "projects"), p);
+                    }
+                    loadProjects();
+                    return;
+                }
+
+                querySnapshot.forEach((docSnap) => {
+                    const p = docSnap.data();
+                    const docId = docSnap.id;
+
+                    const card = document.createElement('div');
+                    card.className = "bg-gray-900/60 border border-gray-800 rounded-2xl p-6 backdrop-blur-md flex flex-col justify-between space-y-4 hover:border-gray-700 transition";
+                    card.innerHTML = `
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-start">
+                                <span class="px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-semibold rounded-full">${p.cat || 'Проект'}</span>
+                                ${isAdmin ? `<button onclick="window.deleteCloudProject('${docId}')" class="text-xs text-red-400 hover:text-red-300 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-trash"></i> Удалить</button>` : ''}
+                            </div>
+                            <h3 class="text-xl font-bold text-white">${p.title}</h3>
+                            <p class="text-gray-400 text-sm">${p.desc}</p>
                         </div>
-                        <h3 class="text-xl font-bold text-white">${p.title}</h3>
-                        <p class="text-gray-400 text-sm">${p.desc}</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2 pt-2 border-t border-gray-800/80">
-                        ${p.tags.map(t => `<span class="text-xs bg-gray-800 text-gray-300 px-2.5 py-1 rounded-lg">${t}</span>`).join('')}
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
+                        <div class="flex flex-wrap gap-2 pt-2 border-t border-gray-800/80">
+                            ${(p.tags || []).map(t => `<span class="text-xs bg-gray-800 text-gray-300 px-2.5 py-1 rounded-lg">${t}</span>`).join('')}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (e) {
+                console.error("Ошибка загрузки из Firestore:", e);
+                grid.innerHTML = '<p class="text-red-400 text-sm col-span-3 text-center">Ошибка загрузки проектов из облачной базы.</p>';
+            }
         }
 
-        window.deleteProject = function(id) {
+        window.deleteCloudProject = async function(docId) {
             if (!isAdmin) return;
-            projects = projects.filter(p => p.id !== id);
-            localStorage.setItem('site_projects', JSON.stringify(projects));
-            renderProjects();
+            if (confirm("Точно удалить этот проект для всех пользователей?")) {
+                try {
+                    await deleteDoc(doc(db, "projects", docId));
+                    loadProjects();
+                } catch (err) {
+                    console.error("Ошибка удаления:", err);
+                    alert("Не удалось удалить проект.");
+                }
+            }
         };
 
         // Модальное окно добавления проекта
@@ -480,7 +492,7 @@
         document.getElementById('closeProjectModal').addEventListener('click', () => projectModal.classList.add('hidden'));
         document.getElementById('cancelProjectBtn').addEventListener('click', () => projectModal.classList.add('hidden'));
 
-        document.getElementById('saveNewProject').addEventListener('click', () => {
+        document.getElementById('saveNewProject').addEventListener('click', async () => {
             if (!isAdmin) return;
             const title = document.getElementById('newProjTitle').value.trim();
             const cat = document.getElementById('newProjCat').value.trim();
@@ -488,23 +500,25 @@
             const tags = document.getElementById('newProjTags').value.split(',').map(t => t.trim()).filter(Boolean);
 
             if (!title || !cat) {
-                alert('Заполните обязательные поля!');
+                alert('Заполните название и категорию!');
                 return;
             }
 
-            const newProj = { id: Date.now(), title, cat, desc, tags };
-            projects.push(newProj);
-            localStorage.setItem('site_projects', JSON.stringify(projects));
-            renderProjects();
-
-            projectModal.classList.add('hidden');
-            document.getElementById('newProjTitle').value = '';
-            document.getElementById('newProjCat').value = '';
-            document.getElementById('newProjDesc').value = '';
-            document.getElementById('newProjTags').value = '';
+            try {
+                await addDoc(collection(db, "projects"), { title, cat, desc, tags });
+                loadProjects();
+                projectModal.classList.add('hidden');
+                document.getElementById('newProjTitle').value = '';
+                document.getElementById('newProjCat').value = '';
+                document.getElementById('newProjDesc').value = '';
+                document.getElementById('newProjTags').value = '';
+            } catch (err) {
+                console.error("Ошибка добавления:", err);
+                alert("Не удалось сохранить проект в облако.");
+            }
         });
 
-        // Админ-панель кастомизации сайта
+        // Админ-панель стилей
         const adminModal = document.getElementById('adminModal');
         document.getElementById('openAdminModal').addEventListener('click', () => {
             if (!isAdmin) return;
@@ -521,31 +535,19 @@
 
         document.getElementById('saveCustomization').addEventListener('click', () => {
             if (!isAdmin) return;
-            const bg = document.getElementById('bgColorPicker').value;
-            const text = document.getElementById('textColorPicker').value;
-            const header = document.getElementById('headerColorPicker').value;
-            const footer = document.getElementById('footerColorPicker').value;
-            const subtitle = document.getElementById('editHeroSubtitle').value;
-            const about = document.getElementById('editAboutText').value;
-
-            localStorage.setItem('custom_bg', bg);
-            localStorage.setItem('custom_text', text);
-            localStorage.setItem('custom_header', header);
-            localStorage.setItem('custom_footer', footer);
-            localStorage.setItem('custom_subtitle', subtitle);
-            localStorage.setItem('custom_about', about);
+            localStorage.setItem('custom_bg', document.getElementById('bgColorPicker').value);
+            localStorage.setItem('custom_text', document.getElementById('textColorPicker').value);
+            localStorage.setItem('custom_header', document.getElementById('headerColorPicker').value);
+            localStorage.setItem('custom_footer', document.getElementById('footerColorPicker').value);
+            localStorage.setItem('custom_subtitle', document.getElementById('editHeroSubtitle').value);
+            localStorage.setItem('custom_about', document.getElementById('editAboutText').value);
 
             applyCustomizations();
             adminModal.classList.add('hidden');
         });
 
         document.getElementById('resetCustomization').addEventListener('click', () => {
-            localStorage.removeItem('custom_bg');
-            localStorage.removeItem('custom_text');
-            localStorage.removeItem('custom_header');
-            localStorage.removeItem('custom_footer');
-            localStorage.removeItem('custom_subtitle');
-            localStorage.removeItem('custom_about');
+            localStorage.clear();
             location.reload();
         });
 
@@ -566,11 +568,8 @@
         }
         applyCustomizations();
 
-        // Аудио / Музыкальный плеер (Web Audio API)
-        let audioCtx = null;
-        let isAudioPlaying = false;
-        let oscillator = null;
-
+        // Аудио плеер
+        let audioCtx = null, isAudioPlaying = false, oscillator = null;
         const audioToggleBtn = document.getElementById('audioToggleBtn');
         const audioIcon = document.getElementById('audioIcon');
 
@@ -579,15 +578,12 @@
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 oscillator = audioCtx.createOscillator();
                 const gainNode = audioCtx.createGain();
-                
                 oscillator.type = 'sine';
-                oscillator.frequency.setValueAtTime(220, audioCtx.currentTime); // Расслабляющая нота
+                oscillator.frequency.setValueAtTime(220, audioCtx.currentTime);
                 gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                
                 oscillator.connect(gainNode);
                 gainNode.connect(audioCtx.destination);
                 oscillator.start();
-
                 isAudioPlaying = true;
                 audioIcon.className = "fa-solid fa-volume-high text-indigo-400";
             } else {
