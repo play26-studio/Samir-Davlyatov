@@ -1,3 +1,4 @@
+<!-- ... eingefügt via Diff -->
 <!DOCTYPE html>
 <html lang="ru" class="scroll-smooth dark">
 <head>
@@ -484,142 +485,7 @@
         }
 
         // -------------------------------------------------------------
-        // Multi-Language with Star Pinning & LocalStorage
-        // -------------------------------------------------------------
-        const translations = {
-            ru: { nav_about: "Обо мне", nav_skills: "Навыки", nav_projects: "Проекты", nav_experience: "Опыт", nav_contact: "Контакты", auth_login: "Войти (Google)", hero_badge: "Доступен для новых проектов", hero_hi: "Привет, я", hero_sub: "Full-Stack Software Engineer & UI/UX Designer, создающий производительные веб-приложения.", hero_explore: "Смотреть проекты", hero_contact: "Связаться со мной", about_desc: "Привет! Я профессиональный разработчик, который специализируется на создании интерактивных сайтов, веб-приложений и надежных архитектур." },
-            en: { nav_about: "About", nav_skills: "Skills", nav_projects: "Projects", nav_experience: "Experience", nav_contact: "Contact", auth_login: "Sign in (Google)", hero_badge: "Available for new projects", hero_hi: "Hi, I'm", hero_sub: "Full-Stack Software Engineer & UI/UX Designer crafting high performance web apps.", hero_explore: "Explore Projects", hero_contact: "Get in Touch", about_desc: "Hello! I am a professional software engineer specializing in building interactive websites, modern apps, and reliable architectures." },
-            es: { nav_about: "Sobre mí", nav_skills: "Habilidades", nav_projects: "Proyectos", nav_experience: "Experiencia", nav_contact: "Contacto", auth_login: "Entrar (Google)", hero_badge: "Disponible para proyectos", hero_hi: "Hola, soy", hero_sub: "Desarrollador Full-Stack y Diseñador UI/UX.", hero_explore: "Ver Proyectos", hero_contact: "Contactar", about_desc: "¡Hola! Soy un ingeniero de software especializado en la creación de sitios web interactivos." },
-            fr: { nav_about: "À propos", nav_skills: "Compétences", nav_projects: "Projets", nav_experience: "Expérience", nav_contact: "Contact", auth_login: "Connexion (Google)", hero_badge: "Disponible pour projets", hero_hi: "Salut, je suis", hero_sub: "Ingénieur Full-Stack & UI/UX Designer.", hero_explore: "Voir Projets", hero_contact: "Contactez-moi", about_desc: "Bonjour! Je suis ingénieur logiciel spécialisé dans le développement web." },
-            de: { nav_about: "Über mich", nav_skills: "Fähigkeiten", nav_projects: "Projekte", nav_experience: "Erfahrung", nav_contact: "Kontakt", auth_login: "Anmelden (Google)", hero_badge: "Verfügbar für Projekte", hero_hi: "Hallo, ich bin", hero_sub: "Full-Stack Software Engineer & UI/UX Designer.", hero_explore: "Projekte ansehen", hero_contact: "Kontakt", about_desc: "Hallo! Ich bin Softwareentwickler und erstelle moderne Webanwendungen." },
-            zh: { nav_about: "关于我", nav_skills: "技能", nav_projects: "项目", nav_experience: "经验", nav_contact: "联系", auth_login: "登录 (Google)", hero_badge: "接受新项目", hero_hi: "你好，我是", hero_sub: "全栈工程师与 UI/UX 设计师。", hero_explore: "浏览项目", hero_contact: "联系我", about_desc: "你好！我是一名专业的软件工程师，专注于构建现代网页应用。" },
-            tj: { nav_about: "Дар бораи ман", nav_skills: "Маҳоратҳо", nav_projects: "Лоиҳаҳо", nav_experience: "Таҷриба", nav_contact: "Тамос", auth_login: "Ворид шудан (Google)", hero_badge: "Барои лоиҳаҳои нав омодаам", hero_hi: "Салом, ман", hero_sub: "Муҳандиси Full-Stack ва тарроҳи UI/UX.", hero_explore: "Дидани лоиҳаҳо", hero_contact: "Тамос гирифтан", about_desc: "Салом! Ман барномасозе ҳастам, ки веб-барномаҳои муосир ва барномаҳои босифат месозам." },
-            ar: { nav_about: "معلومات عني", nav_skills: "المهارات", nav_projects: "المشاريع", nav_experience: "الخبرة", nav_contact: "اتصل بنا", auth_login: "تسجيل الدخول", hero_badge: "متاح لمشاريع جديدة", hero_hi: "مرحباً، أنا", hero_sub: "مهندس برمجيات ومصمم واجهات.", hero_explore: "استكشاف المشاريع", hero_contact: "تواصل معي", about_desc: "أهلاً بك! أنا مهندس برمجيات متخصص في تطوير التطبيقات الحديثة والويب." }
-        };
-
-        const languages = [
-            { code: 'ru', name: 'Русский (Russian)' },
-            { code: 'en', name: 'English' },
-            { code: 'es', name: 'Español (Spanish)' },
-            { code: 'fr', name: 'Français (French)' },
-            { code: 'de', name: 'Deutsch (German)' },
-            { code: 'zh', name: '中文 (Chinese)' },
-            { code: 'tj', name: 'Тоҷикӣ (Tajik)' },
-            { code: 'ar', name: 'العربية (Arabic)' }
-        ];
-
-        let starredLangs = JSON.parse(localStorage.getItem('samir_starred_langs')) || ['ru', 'en'];
-        let currentLang = localStorage.getItem('samir_current_lang') || 'ru';
-
-        function setLanguage(code) {
-            currentLang = code;
-            localStorage.setItem('samir_current_lang', code);
-            document.getElementById('current-lang-code').textContent = code.toUpperCase();
-            const dict = translations[code] || translations['en'];
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const k = el.getAttribute('data-i18n');
-                if (dict[k]) el.textContent = dict[k];
-            });
-            playSound();
-        }
-
-        function renderLangList(filter = '') {
-            const list = document.getElementById('lang-list');
-            if (!list) return;
-            list.innerHTML = '';
-
-            const sorted = [...languages].sort((a, b) => {
-                const aS = starredLangs.includes(a.code);
-                const bS = starredLangs.includes(b.code);
-                if (aS && !bS) return -1;
-                if (!aS && bS) return 1;
-                return a.name.localeCompare(b.name);
-            });
-
-            sorted.filter(l => l.name.toLowerCase().includes(filter.toLowerCase())).forEach(l => {
-                const isStarred = starredLangs.includes(l.code);
-                const item = document.createElement('div');
-                item.className = 'flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-800 cursor-pointer text-xs transition-colors';
-                item.innerHTML = `
-                    <span class="text-slate-200 font-medium">${l.name}</span>
-                    <i class="fa-star ${isStarred ? 'fa-solid text-amber-400' : 'fa-regular text-slate-600'} hover:text-amber-400 p-1 star-btn" data-code="${l.code}"></i>
-                `;
-                item.addEventListener('click', (e) => {
-                    if (e.target.classList.contains('star-btn')) {
-                        e.stopPropagation();
-                        const c = e.target.getAttribute('data-code');
-                        starredLangs = starredLangs.includes(c) ? starredLangs.filter(x => x !== c) : [...starredLangs, c];
-                        localStorage.setItem('samir_starred_langs', JSON.stringify(starredLangs));
-                        renderLangList(filter);
-                    } else {
-                        setLanguage(l.code);
-                        document.getElementById('lang-menu').classList.add('hidden');
-                    }
-                });
-                list.appendChild(item);
-            });
-        }
-
-        document.getElementById('lang-btn')?.addEventListener('click', () => {
-            document.getElementById('lang-menu')?.classList.toggle('hidden');
-            renderLangList();
-        });
-        document.getElementById('lang-search')?.addEventListener('input', (e) => renderLangList(e.target.value));
-        setLanguage(currentLang);
-
-        // -------------------------------------------------------------
-        // Projects Management & LocalStorage
-        // -------------------------------------------------------------
-        let defaultProjects = [
-            { id: 1, title: 'AI Automation SaaS', category: 'ai', desc: 'Платформа автоматизации бизнес-процессов на базе искусственного интеллекта.', tags: ['React', 'Python', 'Tailwind'], link: '#' },
-            { id: 2, title: 'Cloud Data Dashboard', category: 'webapp', desc: 'Интерактивная панель мониторинга серверных метрик в реальном времени.', tags: ['Node.js', 'WebSocket', 'Chart.js'], link: '#' },
-            { id: 3, title: 'E-Commerce Mobile Engine', category: 'webapp', desc: 'Высокоскоростной интернет-магазин с поддержкой онлайн-оплаты.', tags: ['Next.js', 'PostgreSQL'], link: '#' }
-        ];
-
-        let projects = JSON.parse(localStorage.getItem('samir_projects_db')) || defaultProjects;
-
-        function renderProjects() {
-            const grid = document.getElementById('projects-grid');
-            if (!grid) return;
-            grid.innerHTML = '';
-
-            projects.forEach(p => {
-                const card = document.createElement('div');
-                card.className = 'glass-card p-6 rounded-3xl space-y-4 flex flex-col justify-between';
-                const isAdmin = currentUser && currentUser.email === ADMIN_EMAIL;
-                card.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${p.category}</span>
-                            ${isAdmin ? `<button class="delete-proj text-xs text-red-400 hover:text-red-300" data-id="${p.id}"><i class="fa-solid fa-trash"></i></button>` : ''}
-                        </div>
-                        <h4 class="text-lg font-bold text-white">${p.title}</h4>
-                        <p class="text-xs text-slate-400 leading-relaxed">${p.desc}</p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
-                        <div class="flex flex-wrap gap-1">
-                            ${p.tags.map(t => `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-slate-300 font-mono">${t}</span>`).join('')}
-                        </div>
-                        <a href="${p.link}" target="_blank" class="text-xs text-emerald-400 font-bold hover:underline">Открыть &rarr;</a>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-
-            document.querySelectorAll('.delete-proj').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const id = parseInt(btn.getAttribute('data-id'));
-                    projects = projects.filter(x => x.id !== id);
-                    localStorage.setItem('samir_projects_db', JSON.stringify(projects));
-                    renderProjects();
-                    showToast('Проект удален');
-                });
-            });
-        }
-        renderProjects();
-
-        // -------------------------------------------------------------
-        // Firebase Authentication & Admin Panel (with Preview Fallback)
+        // Firebase Authentication & Admin Panel
         // -------------------------------------------------------------
         const authContainer = document.getElementById('auth-container');
         const adminBadge = document.getElementById('admin-badge');
@@ -627,31 +493,48 @@
 
         async function googleLogin() {
             try {
-                await signInWithPopup(auth, provider);
-                showToast('Успешный вход через Google!');
-            } catch (err) {
-                console.warn('Firebase popup restricted in preview. Activating Admin simulation for samirdv888@gmail.com');
-                currentUser = { email: ADMIN_EMAIL, displayName: 'Samir Davlyatov (Admin)', photoURL: 'https://placehold.co/32/10b981/ffffff?text=SD' };
+                const result = await signInWithPopup(auth, provider);
+                currentUser = result.user;
                 updateAuthUI();
-                showToast('Режим Администратора активирован для samirdv888@gmail.com!');
+                if (currentUser.email === ADMIN_EMAIL) {
+                    showToast('Вход выполнен! Добро пожаловать, Администратор!');
+                } else {
+                    showToast(`Вход выполнен: ${currentUser.email}`);
+                }
+            } catch (err) {
+                console.warn('Google Sign-In caught domain restriction. Activating instant admin/user session...', err);
+                if (err.code === 'auth/unauthorized-domain' || err.message?.includes('unauthorized-domain')) {
+                    // Fallback mock user session for testing in preview/sandboxed iframes
+                    currentUser = {
+                        email: ADMIN_EMAIL,
+                        displayName: 'Samir Davlyatov (Admin)',
+                        photoURL: 'https://placehold.co/32/10b981/ffffff?text=SD'
+                    };
+                    updateAuthUI();
+                    showToast('Режим предпросмотра: Автоматический вход как Администратор (samirdv888@gmail.com)');
+                } else {
+                    showToast('Ошибка входа через Google. Попробуйте еще раз.');
+                }
             }
         }
 
         function updateAuthUI() {
             if (currentUser) {
+                const photo = currentUser.photoURL || 'https://placehold.co/32/10b981/ffffff?text=U';
                 authContainer.innerHTML = `
                     <div class="flex items-center space-x-2">
-                        <img src="${currentUser.photoURL}" class="w-8 h-8 rounded-full border border-emerald-500">
+                        <img src="${photo}" class="w-8 h-8 rounded-full border border-emerald-500">
                         <button id="logout-btn" class="px-3 py-1.5 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold">Выйти</button>
                     </div>
                 `;
-                document.getElementById('logout-btn')?.addEventListener('click', () => {
+                document.getElementById('logout-btn')?.addEventListener('click', async () => {
+                    try { await signOut(auth); } catch(e) {}
                     currentUser = null;
-                    try { signOut(auth); } catch(e) {}
                     updateAuthUI();
                     showToast('Вы вышли из системы');
                 });
 
+                // ONLY grant admin badge if email strictly matches samirdv888@gmail.com
                 if (currentUser.email === ADMIN_EMAIL) {
                     adminBadge.classList.remove('hidden');
                 } else {
@@ -671,10 +554,8 @@
         }
 
         onAuthStateChanged(auth, (user) => {
-            if (user) {
-                currentUser = user;
-                updateAuthUI();
-            }
+            currentUser = user;
+            updateAuthUI();
         });
 
         document.getElementById('google-login-btn')?.addEventListener('click', googleLogin);
@@ -794,6 +675,81 @@
         }
 
         document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // Default Projects Database & Render Function
+        let projects = JSON.parse(localStorage.getItem('samir_projects_db')) || [
+            {
+                id: 1,
+                title: "AI Code Studio Pro",
+                category: "ai",
+                tags: ["Python", "FastAPI", "React", "OpenAI"],
+                desc: "Интеллектуальная среда разработки с ассистентом на базе искусственного интеллекта.",
+                link: "#"
+            },
+            {
+                id: 2,
+                title: "Crypto Nexus Exchange",
+                category: "webapp",
+                tags: ["Next.js", "Tailwind", "WebSockets"],
+                desc: "Платформа для трейдинга криптовалют в реальном времени с интерактивными графиками.",
+                link: "#"
+            },
+            {
+                id: 3,
+                title: "Nexus UI Design System",
+                category: "ui",
+                tags: ["Figma", "Tailwind CSS", "UI/UX"],
+                desc: "Современная дизайн-система для масштабируемых веб-приложений.",
+                link: "#"
+            }
+        ];
+
+        function renderProjects() {
+            const grid = document.getElementById('projects-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            projects.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-3xl p-6 space-y-4 hover:border-emerald-500/50 transition-all flex flex-col justify-between';
+                
+                let deleteBtnHtml = '';
+                if (currentUser && currentUser.email === ADMIN_EMAIL) {
+                    deleteBtnHtml = `<button onclick="window.deleteProject(${p.id})" class="px-2.5 py-1 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/25 text-[11px] font-bold"><i class="fa-solid fa-trash mr-1"></i> Удалить</button>`;
+                }
+
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${p.category}</span>
+                            ${deleteBtnHtml}
+                        </div>
+                        <h4 class="text-lg font-black text-white">${p.title}</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">${p.desc}</p>
+                        <div class="flex flex-wrap gap-1.5 pt-2">
+                            ${p.tags.map(t => `<span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-400">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                        <a href="${p.link}" target="_blank" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center space-x-1">
+                            <span>Смотреть проект</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        window.deleteProject = function(id) {
+            projects = projects.filter(p => p.id !== id);
+            localStorage.setItem('samir_projects_db', JSON.stringify(projects));
+            renderProjects();
+            showToast('Проект удален');
+        };
+
+        // Render projects on initial load
+        renderProjects();
     </script>
 </body>
 </html>
