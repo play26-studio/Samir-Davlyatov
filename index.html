@@ -26,12 +26,6 @@
     <style>
         body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
         #canvas3d { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
-        .line-clamp-3 {
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
     </style>
 </head>
 <body class="bg-darkBg text-gray-100 min-h-screen flex flex-col transition-colors duration-300" id="mainBody">
@@ -124,7 +118,7 @@
                 </button>
             </div>
 
-            <!-- Список проектов (С новым компактным и стильным дизайном) -->
+            <!-- Список проектов -->
             <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
 
@@ -233,7 +227,7 @@
                 </div>
                 <div>
                     <label class="block text-xs text-gray-400 mb-1">Описание</label>
-                    <textarea id="newProjDesc" rows="2" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white focus:outline-none"></textarea>
+                    <textarea id="newProjDesc" rows="3" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white focus:outline-none"></textarea>
                 </div>
                 <div>
                     <label class="block text-xs text-gray-400 mb-1">Теги (через запятую)</label>
@@ -420,7 +414,7 @@
         langSearch.addEventListener('input', (e) => renderLanguages(e.target.value));
         renderLanguages();
 
-        // Загрузка проектов из Firestore с улучшенным дизайном карточек
+        // Загрузка проектов из Firestore с надежным JS-сокращением текста
         async function loadProjects() {
             const grid = document.getElementById('projectsGrid');
             grid.innerHTML = '<p class="text-gray-500 text-sm col-span-3 text-center">Загрузка проектов...</p>';
@@ -431,8 +425,8 @@
                 
                 if (querySnapshot.empty) {
                     const defaultProjs = [
-                        { title: 'Nexus UI Design System', cat: 'UI/UX', url: '#', desc: 'Современная дизайн-система для веб-приложений.', tags: ['Figma', 'Tailwind', 'UI/UX'] },
-                        { title: 'AI Code Assistant', cat: 'AI/Tools', url: '#', desc: 'Интеллектуальный помощник для работы с кодом.', tags: ['JS', 'Gemini API', 'Three.js'] }
+                        { title: 'Nexus UI Design System', cat: 'UI/UX', url: '#', desc: 'Современная дизайн-система для масштабируемых веб-приложений. Поддерживает адаптивность и кастомизацию компонентов.', tags: ['Figma', 'Tailwind', 'UI/UX'] },
+                        { title: 'AI Code Assistant', cat: 'AI/Tools', url: '#', desc: 'Интеллектуальный помощник для анализа и написания кода на лету прямо в браузере с использованием современных языковых моделей.', tags: ['JS', 'Gemini API', 'Three.js'] }
                     ];
                     for (let p of defaultProjs) { await addDoc(collection(db, "projects"), p); }
                     loadProjects();
@@ -442,9 +436,12 @@
                 querySnapshot.forEach((docSnap) => {
                     const p = docSnap.data();
                     const docId = docSnap.id;
+                    const fullDesc = p.desc || '';
+                    const isLong = fullDesc.length > 110;
+                    const shortDesc = isLong ? fullDesc.substring(0, 110) + '...' : fullDesc;
 
                     const card = document.createElement('div');
-                    card.className = "bg-gray-900/40 border border-gray-800/80 hover:border-indigo-500/50 rounded-2xl p-6 backdrop-blur-xl flex flex-col justify-between space-y-6 shadow-xl transition-all duration-300 hover:-translate-y-1";
+                    card.className = "bg-gray-900/50 border border-gray-800/80 hover:border-indigo-500/50 rounded-2xl p-6 backdrop-blur-xl flex flex-col justify-between space-y-6 shadow-xl transition-all duration-300";
                     card.innerHTML = `
                         <div class="space-y-3">
                             <div class="flex justify-between items-center">
@@ -452,7 +449,10 @@
                                 ${isAdmin ? `<button onclick="window.deleteCloudProject('${docId}')" class="text-xs text-red-400 hover:text-red-300 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-trash"></i> Удалить</button>` : ''}
                             </div>
                             <h3 class="text-xl font-bold text-white tracking-wide">${p.title}</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed line-clamp-3">${p.desc}</p>
+                            <div class="space-y-2">
+                                <p id="desc-${docId}" class="text-gray-400 text-sm leading-relaxed">${shortDesc}</p>
+                                ${isLong ? `<button onclick="window.toggleDesc('${docId}')" id="btn-${docId}" data-full="${encodeURIComponent(fullDesc)}" data-short="${encodeURIComponent(shortDesc)}" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold focus:outline-none">Читать полностью</button>` : ''}
+                            </div>
                         </div>
                         <div class="space-y-4 pt-4 border-t border-gray-800/60">
                             <div class="flex flex-wrap gap-1.5">
@@ -468,6 +468,22 @@
                 grid.innerHTML = '<p class="text-red-400 text-sm col-span-3 text-center">Ошибка загрузки проектов.</p>';
             }
         }
+
+        // Надежное JS-переключение полного текста
+        window.toggleDesc = function(docId) {
+            const descEl = document.getElementById(`desc-${docId}`);
+            const btnEl = document.getElementById(`btn-${docId}`);
+            const fullText = decodeURIComponent(btnEl.getAttribute('data-full'));
+            const shortText = decodeURIComponent(btnEl.getAttribute('data-short'));
+
+            if (btnEl.textContent === 'Читать полностью') {
+                descEl.textContent = fullText;
+                btnEl.textContent = 'Свернуть';
+            } else {
+                descEl.textContent = shortText;
+                btnEl.textContent = 'Читать полностью';
+            }
+        };
 
         window.deleteCloudProject = async function(docId) {
             if (!isAdmin) return;
